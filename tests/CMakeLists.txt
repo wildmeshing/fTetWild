@@ -13,6 +13,7 @@ list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
 set(test_sources
 	main.cpp
 	tests.cpp
+	test_mesh_improvement.cpp
 	test_predicates.cpp
 	test_table.cpp
 	# test_subdivision.cpp

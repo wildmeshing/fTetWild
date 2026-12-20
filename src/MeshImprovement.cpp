@@ -118,8 +118,10 @@ void floatTetWild::init(Mesh &mesh, AABBWrapper& tree) {
 //    }
 //    fout.close();
 
-    if (mesh.params.log_level<3) {
-        output_surface(mesh, mesh.params.output_path + "_" + mesh.params.postfix + "_cutting");
+    if (mesh.params.log_level < 3) {
+        if (!mesh.params.output_path.empty() && !mesh.params.is_quiet) {
+            output_surface(mesh, mesh.params.output_path + "_" + mesh.params.postfix + "_cutting");
+        }
         output_info(mesh, tree);
         //pausee();
         int v_num, t_num;
@@ -785,8 +787,10 @@ void floatTetWild::output_info(Mesh& mesh, const AABBWrapper& tree) {
 //        cout << (int)mesh.tets[max_i].is_surface_fs[j] << endl;
 //    }
 
-    if(mesh.params.log_level > 1) {
-        output_surface(mesh, mesh.params.output_path+"_"+mesh.params.postfix+"_opt");
+    if (mesh.params.log_level > 1) {
+        if (!mesh.params.output_path.empty()) {
+            output_surface(mesh, mesh.params.output_path + "_" + mesh.params.postfix + "_opt");
+        }
         return;
     }
 
@@ -1050,6 +1054,9 @@ void floatTetWild::output_info(Mesh& mesh, const AABBWrapper& tree) {
     cout<<endl;
 
 //    check_envelope(mesh, tree);
+
+    if (mesh.params.output_path.empty())
+        return;
 
 //    MeshIO::write_mesh(mesh.params.output_path+"_"+mesh.params.postfix+"test.msh", mesh);
     output_surface(mesh, mesh.params.output_path+"_"+mesh.params.postfix+"_opt");
@@ -1433,7 +1440,11 @@ void floatTetWild::get_tracked_surface(Mesh& mesh, Eigen::Matrix<Scalar, Eigen::
         F_sf.resize(0, 3);
         bfs_orient(F, F_sf, _1);
     }
-    igl::writeSTL(mesh.params.output_path + "_" + mesh.params.postfix + "_tracked_surface.stl", V_sf, F_sf);
+    if (!mesh.params.output_path.empty() && !mesh.params.is_quiet && mesh.params.log_level < 3) {
+        igl::writeSTL(mesh.params.output_path + "_" + mesh.params.postfix + "_tracked_surface.stl",
+                      V_sf,
+                      F_sf);
+    }
 }
 
 void floatTetWild::correct_tracked_surface_orientation(Mesh &mesh, AABBWrapper& tree){
